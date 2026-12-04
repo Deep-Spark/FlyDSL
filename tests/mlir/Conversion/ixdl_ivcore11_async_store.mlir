@@ -5,7 +5,7 @@
 
 // FlyIXDL Ivcore11AsyncStore: SME store series (shared -> global), the S2G
 // counterpart of ixdl_mr_async_cp.mlir. copy_atom_call (shared -> sme_gmem)
-// lowers to ixdl.cp_async.store.b{64,128,256}.
+// lowers to numbered ixdl.cp_async.store opcodes.
 
 // === !fly_ixdl.ivcore11.async_store<bytes = N> parse/print round-trip (no lowering) ===
 
@@ -16,7 +16,7 @@ func.func @test_ivcore11_async_store_type(
   return
 }
 
-// === end-to-end: copy_atom_call (shared -> sme_gmem) -> ixdl.cp_async.store.* ===
+// === end-to-end: copy_atom_call (shared -> sme_gmem) -> numbered ixdl.cp_async.store opcodes ===
 //
 // sOffset is the shared SOURCE pointer cast to i32; gBase is the v4i32
 // SmeDescriptor packed from the raw (loop-invariant) gmem_ptr of the
@@ -45,7 +45,7 @@ func.func @test_ivcore11_async_store_type(
 // CPASYNC: %[[V3:.*]] = llvm.insertelement %[[STRIDE]], %[[V2]][%[[C3]] : i32] : vector<4xi32>
 // gOffset = accumulated byte_offset (struct field [2]); kop = 0 (CacheAll).
 // CPASYNC: %[[GOFF:.*]] = llvm.extractvalue %[[DST]][2] : !llvm.struct<(ptr<1>, i32, i32)>
-// CPASYNC: ixdl.cp_async.store.b256 %[[SOFF]], %[[V3]], %[[GOFF]], %[[C0]] : vector<4xi32> -> i32
+// CPASYNC: ixdl.044 %[[SOFF]], %[[V3]], %[[GOFF]], %[[C0]] : vector<4xi32> -> i32
 func.func @test_ivcore11_async_store_b256_call(
     %src: !fly.memref<f32, shared, 1:1>,
     %dst: !fly.memref<f32, #fly_ixdl.sme_gmem, 1:1>) {
@@ -59,7 +59,7 @@ func.func @test_ivcore11_async_store_b256_call(
 }
 
 // CPASYNC-LABEL: @test_ivcore11_async_store_b128
-// CPASYNC: ixdl.cp_async.store.b128
+// CPASYNC: ixdl.043
 func.func @test_ivcore11_async_store_b128(
     %src: !fly.memref<f32, shared, 1:1>,
     %dst: !fly.memref<f32, #fly_ixdl.sme_gmem, 1:1>) {
@@ -73,7 +73,7 @@ func.func @test_ivcore11_async_store_b128(
 }
 
 // CPASYNC-LABEL: @test_ivcore11_async_store_b64
-// CPASYNC: ixdl.cp_async.store.b64
+// CPASYNC: ixdl.042
 func.func @test_ivcore11_async_store_b64(
     %src: !fly.memref<f16, shared, 1:1>,
     %dst: !fly.memref<f16, #fly_ixdl.sme_gmem, 1:1>) {

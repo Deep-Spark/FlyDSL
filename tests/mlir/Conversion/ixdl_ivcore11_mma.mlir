@@ -3,8 +3,8 @@
 // RUN: %fly-opt %s --convert-fly-to-ixdl | FileCheck %s
 // RUN: %fly-opt %s | FileCheck %s --check-prefix=ROUNDTRIP
 
-// FlyIXDL ivcore11 TCU MMA: fly.mma_atom_call -> ixdl.mmad.
-// Loads A/B/C fragments from register pointers, builds ixdl.mmad (D = A*B + C),
+// FlyIXDL ivcore11 TCU MMA: fly.mma_atom_call -> ixdl.072 (mmad).
+// Loads A/B/C fragments from register pointers, builds ixdl.072 / mmad (D = A*B + C),
 // stores the result vector back to D. Mirrors CuTe ivcore11 MMA_Traits.
 
 // === !fly_ixdl.ivcore11.mma<...> parse/print round-trip (no lowering) ===
@@ -23,7 +23,7 @@ func.func @test_ivcore11_mma_type(
 // CHECK: %[[AV:.*]] = llvm.load %[[A]] : !llvm.ptr<5> -> vector<4xf16>
 // CHECK: %[[BV:.*]] = llvm.load %[[B]] : !llvm.ptr<5> -> vector<4xf16>
 // CHECK: %[[CV:.*]] = llvm.load %[[C]] : !llvm.ptr<5> -> vector<4xf32>
-// CHECK: %[[R:.*]] = ixdl.mmad A[%[[AV]]] B[%[[BV]]] C[%[[CV]]]
+// CHECK: %[[R:.*]] = ixdl.072 A[%[[AV]]] B[%[[BV]]] C[%[[CV]]]
 // CHECK-SAME: multiplicandAType = #ixdl.mmad_type<f16>
 // CHECK-SAME: multiplicandBType = #ixdl.mmad_type<f16>
 // CHECK-SAME: shape = #ixdl.shape<m = 16, n = 16, k = 16>
@@ -45,7 +45,7 @@ func.func @test_ivcore11_mma_f16(
 // === bf16 ===
 
 // CHECK-LABEL: @test_ivcore11_mma_bf16
-// CHECK: ixdl.mmad
+// CHECK: ixdl.072
 // CHECK-SAME: multiplicandAType = #ixdl.mmad_type<bf16>
 // CHECK-SAME: shape = #ixdl.shape<m = 16, n = 16, k = 16>
 // CHECK-SAME: (vector<4xbf16>, vector<4xbf16>, vector<4xf32>) -> vector<4xf32>
@@ -65,7 +65,7 @@ func.func @test_ivcore11_mma_bf16(
 // === f32 (ivcore11/QS only) ===
 
 // CHECK-LABEL: @test_ivcore11_mma_f32
-// CHECK: ixdl.mmad
+// CHECK: ixdl.072
 // CHECK-SAME: multiplicandAType = #ixdl.mmad_type<f32>
 // CHECK-SAME: shape = #ixdl.shape<m = 16, n = 16, k = 16>
 // CHECK-SAME: (vector<4xf32>, vector<4xf32>, vector<4xf32>) -> vector<4xf32>
@@ -88,7 +88,7 @@ func.func @test_ivcore11_mma_f32(
 // CHECK: %[[AV:.*]] = llvm.load %{{.*}} : !llvm.ptr<5> -> vector<8xi8>
 // CHECK: %[[BV:.*]] = llvm.load %{{.*}} : !llvm.ptr<5> -> vector<8xi8>
 // CHECK: %[[CV:.*]] = llvm.load %{{.*}} : !llvm.ptr<5> -> vector<4xi32>
-// CHECK: ixdl.mmad
+// CHECK: ixdl.072
 // CHECK-SAME: multiplicandAType = #ixdl.mmad_type<s8>
 // CHECK-SAME: multiplicandBType = #ixdl.mmad_type<s8>
 // CHECK-SAME: shape = #ixdl.shape<m = 16, n = 16, k = 32>

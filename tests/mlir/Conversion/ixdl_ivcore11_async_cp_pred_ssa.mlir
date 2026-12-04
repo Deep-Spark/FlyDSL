@@ -18,7 +18,7 @@
 // LOWERED-LABEL: gpu.func @g2s_pred_only
 // LOWERED: %[[BAD:.*]] = arith.constant 16777215 : i32
 // LOWERED: %[[SEL:.*]] = arith.select %{{.*}}, %{{.*}}, %[[BAD]] : i32
-// LOWERED: ixdl.cp_async.16x16.b32.row %[[SEL]],
+// LOWERED: ixdl.038 %[[SEL]],
 gpu.module @promote_pred_only {
   gpu.func @g2s_pred_only(%src: !fly.ptr<f32, #fly_ixdl.sme_gmem>,
                           %dst: !fly.ptr<f32, shared>,

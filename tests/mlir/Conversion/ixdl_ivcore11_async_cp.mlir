@@ -5,7 +5,7 @@
 // RUN: %fly-opt %s | FileCheck %s --check-prefix=ROUNDTRIP
 
 // FlyIXDL Ivcore11AsyncCp PR1: sme_gmem fat-struct lowering + type round-trip.
-// FlyIXDL Ivcore11AsyncCp PR2: copy_atom_call (sme_gmem -> shared) -> ixdl.cp_async.*.
+// FlyIXDL Ivcore11AsyncCp PR2: copy_atom_call (sme_gmem -> shared) -> numbered ixdl.cp_async opcodes.
 
 // === make_ptr (#fly_ixdl.sme_gmem) -> SmeGmemFatPtr { ptr<1>, i32, i32 } ===
 
@@ -65,7 +65,7 @@ func.func @test_ivcore11_async_cp_type(
   return
 }
 
-// === end-to-end: copy_atom_call (sme_gmem -> shared) -> ixdl.cp_async.* ===
+// === end-to-end: copy_atom_call (sme_gmem -> shared) -> numbered ixdl.cp_async opcodes ===
 //
 // NoSwizzle (swizzle = 0) prototype path. sOffset is the shared pointer cast to
 // i32; gBase is the v4i32 SmeDescriptor packed from the raw (loop-invariant)
@@ -94,7 +94,7 @@ func.func @test_ivcore11_async_cp_type(
 // CPASYNC: %[[V3:.*]] = llvm.insertelement %[[STRIDE]], %[[V2]][%[[C3]] : i32] : vector<4xi32>
 // gOffset = accumulated byte_offset (struct field [2]); kop = 0 (CacheAll).
 // CPASYNC: %[[GOFF:.*]] = llvm.extractvalue %[[SRC]][2] : !llvm.struct<(ptr<1>, i32, i32)>
-// CPASYNC: ixdl.cp_async.16x16.b32.row %[[SOFF]], %[[V3]], %[[GOFF]], %[[C0]] : vector<4xi32> -> i32
+// CPASYNC: ixdl.038 %[[SOFF]], %[[V3]], %[[GOFF]], %[[C0]] : vector<4xi32> -> i32
 func.func @test_ivcore11_async_cp_call(
     %src: !fly.memref<f32, #fly_ixdl.sme_gmem, 1:1>,
     %dst: !fly.memref<f32, shared, 1:1>) {
@@ -108,7 +108,7 @@ func.func @test_ivcore11_async_cp_call(
 }
 
 // CPASYNC-LABEL: @test_ivcore11_async_cp_col_b8
-// CPASYNC: ixdl.cp_async.16x64.b8.col
+// CPASYNC: ixdl.029
 func.func @test_ivcore11_async_cp_col_b8(
     %src: !fly.memref<i8, #fly_ixdl.sme_gmem, 1:1>,
     %dst: !fly.memref<i8, shared, 1:1>) {
@@ -122,7 +122,7 @@ func.func @test_ivcore11_async_cp_col_b8(
 }
 
 // CPASYNC-LABEL: @test_ivcore11_async_cp_col_b16
-// CPASYNC: ixdl.cp_async.16x32.b16.col
+// CPASYNC: ixdl.034
 func.func @test_ivcore11_async_cp_col_b16(
     %src: !fly.memref<f16, #fly_ixdl.sme_gmem, 1:1>,
     %dst: !fly.memref<f16, shared, 1:1>) {
@@ -136,7 +136,7 @@ func.func @test_ivcore11_async_cp_col_b16(
 }
 
 // CPASYNC-LABEL: @test_ivcore11_async_cp_col_b32
-// CPASYNC: ixdl.cp_async.16x16.b32.col
+// CPASYNC: ixdl.039
 func.func @test_ivcore11_async_cp_col_b32(
     %src: !fly.memref<f32, #fly_ixdl.sme_gmem, 1:1>,
     %dst: !fly.memref<f32, shared, 1:1>) {
@@ -150,7 +150,7 @@ func.func @test_ivcore11_async_cp_col_b32(
 }
 
 // CPASYNC-LABEL: @test_ivcore11_async_cp_row8b
-// CPASYNC: ixdl.cp_async.16x64.b8.row
+// CPASYNC: ixdl.028
 func.func @test_ivcore11_async_cp_row8b(
     %src: !fly.memref<i8, #fly_ixdl.sme_gmem, 1:1>,
     %dst: !fly.memref<i8, shared, 1:1>) {
@@ -164,7 +164,7 @@ func.func @test_ivcore11_async_cp_row8b(
 }
 
 // CPASYNC-LABEL: @test_ivcore11_async_cp_row16b
-// CPASYNC: ixdl.cp_async.16x32.b16.row
+// CPASYNC: ixdl.033
 func.func @test_ivcore11_async_cp_row16b(
     %src: !fly.memref<f16, #fly_ixdl.sme_gmem, 1:1>,
     %dst: !fly.memref<f16, shared, 1:1>) {
